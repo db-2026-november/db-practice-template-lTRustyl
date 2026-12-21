@@ -36,3 +36,75 @@
 
 
 // Вставте ваш DBML-код нижче 👇
+
+Table members {
+  member_id integer [pk, increment]
+  name varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  phone varchar(20)
+}
+
+  Table books {
+    book_id integer [pk, increment]
+    title varchar(255) [not null]
+    authors varchar(255) [not null]
+    isbn varchar(13) [not null, unique]
+    publication_year integer
+    category varchar(50) [not null]
+  }
+
+  Table book_copies {
+    copy_id integer [pk, increment]
+    book_id integer [not null]
+    status copy_status [not null]
+  }
+
+  Table borrowings {
+    borrowing_id integer [pk, increment]
+    member_id integer [not null]
+    copy_id integer [not null]
+    borrowing_date date [not null]
+    due_date date [not null]
+    return_date date [not null]
+  }
+
+  Table reservations {
+    reservation_id integer [pk, increment]
+    member_id integer [not null]
+    book_id integer [not null]
+    reservation_date date [not null]
+    status reservation_status [not null]
+  }
+
+  Table reviews {
+    review_id integer [pk, increment]
+    member_id integer [not null]
+    book_id integer [not null]
+    rating integer [not null]
+    review_text text
+
+    indexes {
+      (member_id, book_id) [unique]
+    }
+  }
+
+  Enum copy_status {
+    available
+    borrowed
+    reserved
+    lost
+  }
+
+  Enum reservation_status {
+    pending
+    fulfilled
+    cancelled
+  }
+
+  Ref: book_copies.book_id > books.book_id
+  Ref: borrowings.member_id > members.member_id
+  Ref: borrowings.copy_id > book_copies.copy_id
+  Ref: reservations.member_id > members.member_id
+  Ref: reservations.book_id > books.book_id
+  Ref: reviews.member_id > members.member_id
+  Ref: reviews.book_id > books.book_id
